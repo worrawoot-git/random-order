@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎲 สุ่มลำดับ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a14;
+    --surface: #12121f;
+    --card: #1a1a2e;
+    --accent1: #ff6b35;
+    --accent2: #f7c59f;
+    --accent3: #fffffc;
+    --gold: #ffd700;
+    --green: #00f5a0;
+    --purple: #c77dff;
+    --text: #e8e8f0;
+    --muted: #666680;
+    --border: #2a2a45;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(255,107,53,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(199,125,255,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(0,245,160,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+  }
+
+  header h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent1), var(--gold), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  header p {
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  /* Main Layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Input Area */
+  .name-input-area textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.95rem;
+    padding: 12px;
+    resize: vertical;
+    min-height: 160px;
+    transition: border-color 0.2s;
+  }
+
+  .name-input-area textarea:focus {
+    outline: none;
+    border-color: var(--accent1);
+  }
+
+  .input-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 36px;
+  }
+
+  .tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: tagIn 0.2s ease;
+  }
+
+  .tag.drawn {
+    background: rgba(255,107,53,0.15);
+    border-color: var(--accent1);
+    color: var(--accent1);
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  @keyframes tagIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .tag-remove {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .tag-remove:hover { color: #ff4444; }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 9px 18px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), #ff8c42);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,53,0.4); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent1); color: var(--accent1); }
+
+  .btn-danger {
+    background: rgba(255,50,50,0.1);
+    color: #ff6666;
+    border: 1px solid rgba(255,50,50,0.2);
+  }
+  .btn-danger:hover { background: rgba(255,50,50,0.2); }
+
+  .btn-excel {
+    background: rgba(0,180,80,0.12);
+    color: #00c853;
+    border: 1px solid rgba(0,200,83,0.3);
+  }
+  .btn-excel:hover:not(:disabled) {
+    background: rgba(0,180,80,0.22);
+    box-shadow: 0 4px 14px rgba(0,200,83,0.2);
+  }
+  .btn-excel:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  /* Mode Selector */
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .mode-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-family: 'Kanit', sans-serif;
+    font-size: 0.8rem;
+  }
+
+  .mode-btn .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+  .mode-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .mode-btn.active {
+    border-color: var(--accent1);
+    background: rgba(255,107,53,0.12);
+    color: var(--accent1);
+  }
+
+  /* Animation Stage */
+  #animation-stage {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ========== WHEEL MODE ========== */
+  #wheel-canvas {
+    display: none;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 20px rgba(255,107,53,0.3));
+  }
+
+  .wheel-arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateX(var(--r));
+    width: 0; height: 0;
+    z-index: 10;
+  }
+
+  #wheel-pointer {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid var(--gold);
+    filter: drop-shadow(0 2px 6px rgba(255,215,0,0.6));
+    z-index: 20;
+  }
+
+  /* ========== SLOT MODE ========== */
+  #slot-display {
+    display: none;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 32px;
+    min-width: 260px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #slot-text {
+    font-size: clamp(1.5rem, 5vw, 2.8rem);
+    font-weight: 900;
+    font-family: 'Space Mono', monospace;
+    color: var(--gold);
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 2px;
+  }
+
+  .slot-scanline {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent1), transparent);
+    animation: scanline 1.5s linear infinite;
+    display: none;
+  }
+
+  @keyframes scanline {
+    from { top: 0; }
+    to { top: 100%; }
+  }
+
+  /* ========== CARD FLIP MODE ========== */
+  #card-display {
+    display: none;
+    perspective: 1000px;
+    width: 220px;
+    height: 140px;
+  }
+
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-face {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, #2a1a3e, #1a2a4e);
+    border: 2px solid var(--purple);
+    color: var(--purple);
+    font-size: 2.5rem;
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, var(--accent1), #ff8c42);
+    transform: rotateY(180deg);
+    color: white;
+    font-size: 1.1rem;
+    padding: 10px;
+    text-align: center;
+  }
+
+  /* ========== ROULETTE BOARD MODE ========== */
+  #board-display {
+    display: none;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .board-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 0.82rem;
+    transition: all 0.15s;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-cell.highlight {
+    background: var(--accent1);
+    color: white;
+    border-color: var(--accent1);
+    transform: scale(1.05);
+    box-shadow: 0 0 12px rgba(255,107,53,0.5);
+  }
+
+  .board-cell.selected {
+    background: rgba(0,245,160,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* ========== COUNTDOWN MODE ========== */
+  #countdown-display {
+    display: none;
+    text-align: center;
+  }
+
+  #countdown-number {
+    font-size: 8rem;
+    font-weight: 900;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent1);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(255,107,53,0.5);
+    animation: pulse-num 0.5s ease infinite alternate;
+    display: none;
+  }
+
+  @keyframes pulse-num {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.05); }
+  }
+
+  #result-reveal {
+    font-size: clamp(1.6rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    display: none;
+    animation: revealIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes revealIn {
+    from { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ========== CONFETTI ========== */
+  #confetti-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Celebration banner */
+  #celebration-banner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, rgba(255,107,53,0.95), rgba(255,215,0,0.95));
+    color: var(--bg);
+    padding: 24px 40px;
+    border-radius: 20px;
+    text-align: center;
+    z-index: 1000;
+    font-size: 1.4rem;
+    font-weight: 700;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    max-width: 80vw;
+  }
+
+  #celebration-banner.show { transform: translate(-50%, -50%) scale(1); }
+  #celebration-banner .banner-name { font-size: 2rem; font-weight: 900; margin: 8px 0; }
+  #celebration-banner .banner-order { font-size: 1rem; opacity: 0.8; }
+
+  /* Results Table */
+  .results-section {
+    grid-column: 1 / -1;
+  }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  #results-table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 320px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  thead th {
+    background: var(--surface);
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(42,42,69,0.5);
+    transition: background 0.15s;
+    animation: rowIn 0.3s ease;
+  }
+
+  @keyframes rowIn {
+    from { background: rgba(255,107,53,0.15); }
+    to { background: transparent; }
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  td {
+    padding: 10px 16px;
+    color: var(--text);
+  }
+
+  td:first-child {
+    font-family: 'Space Mono', monospace;
+    color: var(--accent1);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  td:last-child {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .new-row td {
+    background: rgba(255, 107, 53, 0.08) !important;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 8px 0 16px;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+  }
+
+  .stat-chip span { color: var(--accent1); font-weight: 700; }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--surface);
+    border-radius: 4px;
+    height: 6px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* Draw button big */
+  .draw-btn-wrap {
+    text-align: center;
+    margin: 16px 0 8px;
+  }
+
+  .btn-draw-big {
+    background: linear-gradient(135deg, var(--accent1), #ff9f45);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 14px 36px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Kanit', sans-serif;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-draw-big:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,107,53,0.5);
+  }
+
+  .btn-draw-big:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+    font-size: 0.9rem;
+  }
+
+  /* Wheel wrapper relative positioning */
+  .wheel-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="confetti-container"></div>
+<div id="celebration-banner">
+  <div class="banner-order">🎉 ลำดับที่ <span id="banner-order-num"></span></div>
+  <div class="banner-name" id="banner-name-text"></div>
+  <div style="font-size:0.85rem;margin-top:6px;opacity:0.7">ขอแสดงความยินดี! 🥳</div>
+</div>
+
+<div class="container">
+  <header>
+    <h1>🎲 สุ่มลำดับ</h1>
+    <p>ใส่ชื่อ · เลือกแอนิเมชัน · สุ่มเลย!</p>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- Input Panel -->
+    <div class="card name-input-area">
+      <h2>✏️ รายชื่อ / กลุ่ม</h2>
+      <textarea id="nameInput" placeholder="พิมพ์ชื่อหรือกลุ่มแล้วกด Enter หรือ , เพื่อเพิ่ม&#10;เช่น: กลุ่ม 1, กลุ่ม 2, กลุ่ม 3&#10;หรือ: อ้น, แป้ง, ต้น, แนน"></textarea>
+      <p class="input-hint">Enter หรือ , เพื่อเพิ่มชื่อ</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addNamesFromInput()">➕ เพิ่ม</button>
+        <button class="btn btn-secondary" onclick="addNumberRange()">🔢 เพิ่มเลข 1-N</button>
+        <button class="btn btn-danger" onclick="resetAll()">🔄 รีเซ็ตทั้งหมด</button>
+      </div>
+      <div class="tag-list" id="tagList">
+        <div class="empty-state" style="width:100%;padding:12px">ยังไม่มีรายชื่อ เพิ่มรายชื่อด้านบน</div>
+      </div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="card">
+      <h2>🎨 โหมดสุ่ม</h2>
+      <div class="mode-selector">
+        <button class="mode-btn active" onclick="setMode('wheel')" id="mode-wheel">
+          <span class="icon">🎡</span>วงล้อ
+        </button>
+        <button class="mode-btn" onclick="setMode('slot')" id="mode-slot">
+          <span class="icon">🎰</span>สล็อต
+        </button>
+        <button class="mode-btn" onclick="setMode('card')" id="mode-card">
+          <span class="icon">🃏</span>พลิกไพ่
+        </button>
+        <button class="mode-btn" onclick="setMode('board')" id="mode-board">
+          <span class="icon">🎯</span>บอร์ด
+        </button>
+        <button class="mode-btn" onclick="setMode('countdown')" id="mode-countdown">
+          <span class="icon">⏳</span>นับถอยหลัง
+        </button>
+        <button class="mode-btn" onclick="setMode('orb')" id="mode-orb">
+          <span class="icon">🔮</span>ลูกแก้ว
+        </button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-chip">ทั้งหมด <span id="total-count">0</span> รายการ</div>
+        <div class="stat-chip">เหลือ <span id="remain-count">0</span> รายการ</div>
+        <div class="stat-chip">สุ่มแล้ว <span id="drawn-count">0</span> รายการ</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+
+      <div class="draw-btn-wrap">
+        <button class="btn-draw-big" id="drawBtn" onclick="drawNext()" disabled>
+          🎲 สุ่มเลย!
+        </button>
+      </div>
+    </div>
+
+    <!-- Animation Stage -->
+    <div id="animation-stage" style="min-height:300px;">
+      <!-- Wheel -->
+      <div class="wheel-wrap" id="wheelWrap" style="display:none;position:relative;">
+        <div id="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="280" height="280"></canvas>
+      </div>
+
+      <!-- Slot -->
+      <div id="slot-display">
+        <div class="slot-scanline" id="slot-scanline"></div>
+        <div id="slot-text">?????</div>
+      </div>
+
+      <!-- Card Flip -->
+      <div id="card-display">
+        <div class="card-inner" id="cardInner">
+          <div class="card-face card-front">🃏</div>
+          <div class="card-face card-back" id="cardBack">?</div>
+        </div>
+      </div>
+
+      <!-- Board -->
+      <div id="board-display">
+        <div class="board-grid" id="boardGrid"></div>
+      </div>
+
+      <!-- Countdown -->
+      <div id="countdown-display">
+        <div id="countdown-number">3</div>
+        <div id="result-reveal"></div>
+      </div>
+
+      <!-- Orb -->
+      <div id="orb-display" style="display:none;text-align:center;">
+        <canvas id="orb-canvas" width="200" height="200" style="border-radius:50%;filter:drop-shadow(0 0 30px rgba(199,125,255,0.6));"></canvas>
+        <div id="orb-result" style="margin-top:16px;font-size:1.8rem;font-weight:900;color:var(--purple);display:none;"></div>
+      </div>
+
+      <div id="stage-placeholder" style="text-align:center;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:10px;">🎲</div>
+        <div>เพิ่มรายชื่อแล้วกดสุ่ม!</div>
+      </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card results-section">
+      <div class="results-header">
+        <h2>📋 ผลการสุ่ม</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-excel" onclick="downloadExcel()" id="excelBtn" disabled>📥 ดาวน์โหลด Excel</button>
+          <button class="btn btn-secondary" onclick="clearResults()">🗑️ ล้างผล</button>
+        </div>
+      </div>
+      <div id="results-table-wrap">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th>ลำดับ</th>
+              <th>ชื่อ / กลุ่ม</th>
+              <th>เวลา</th>
+            </tr>
+          </thead>
+          <tbody id="results-body">
+            <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีผลการสุ่ม</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Number Range Modal -->
+<div id="rangeModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;min-width:260px;text-align:center;">
+    <h3 style="margin-bottom:16px;color:var(--accent2);">เพิ่มตัวเลข 1 ถึง N</h3>
+    <input id="rangeN" type="number" min="1" max="200" value="10" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:Kanit;font-size:1.2rem;padding:10px;text-align:center;">
+    <div class="btn-row" style="justify-content:center;margin-top:14px;">
+      <button class="btn btn-primary" onclick="confirmRange()">เพิ่ม</button>
+      <button class="btn btn-secondary" onclick="closeRange()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================
+// STATE
+// ========================
+let names = [];       // all names
+let remaining = [];   // not yet drawn
+let results = [];     // drawn in order
+let currentMode = 'wheel';
+let isAnimating = false;
+let wheelRotation = 0;
+
+const COLORS = [
+  '#ff6b35','#f7c59f','#c77dff','#00f5a0','#ffd700',
+  '#ff9f45','#7b2ff7','#00b4d8','#ef233c','#4cc9f0',
+  '#f72585','#06d6a0','#ff6b6b','#a8dadc','#e63946'
+];
+
+// ========================
+// NAMES MANAGEMENT
+// ========================
+function addNamesFromInput() {
+  const val = document.getElementById('nameInput').value;
+  const parts = val.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 0);
+  parts.forEach(n => {
+    if (!names.find(x => x.name === n)) {
+      names.push({ name: n, drawn: false });
+      remaining.push(n);
+    }
+  });
+  document.getElementById('nameInput').value = '';
+  renderTags();
+  updateStats();
+  updateDrawBtn();
+  refreshBoardMode();
+}
+
+document.getElementById('nameInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); addNamesFromInput(); }
+});
+
+function removeName(name) {
+  names = names.filter(x => x.name !== name);
+  remaining = remaining.filter(x => x !== name);
+  renderTags();
+  updateStats();
+  updateDrawBtn();
+  refreshBoardMode();
+}
+
+function renderTags() {
+  const el = document.getElementById('tagList');
+  if (names.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="width:100%;padding:12px">ยังไม่มีรายชื่อ เพิ่มรายชื่อด้านบน</div>';
+    return;
+  }
+  el.innerHTML = names.map(n =>
+    `<div class="tag${n.drawn ? ' drawn' : ''}">
+      ${n.name}
+      ${!n.drawn ? `<span class="tag-remove" onclick="removeName('${n.name.replace(/'/g,"\\'")}')">✕</span>` : ''}
+    </div>`
+  ).join('');
+}
+
+function addNumberRange() {
+  document.getElementById('rangeModal').style.display = 'flex';
+}
+function closeRange() {
+  document.getElementById('rangeModal').style.display = 'none';
+}
+function confirmRange() {
+  const n = parseInt(document.getElementById('rangeN').value);
+  if (n >= 1 && n <= 200) {
+    for (let i = 1; i <= n; i++) {
+      const name = `${i}`;
+      if (!names.find(x => x.name === name)) {
+        names.push({ name, drawn: false });
+        remaining.push(name);
+      }
+    }
+    renderTags();
+    updateStats();
+    updateDrawBtn();
+    refreshBoardMode();
+  }
+  closeRange();
+}
+
+function updateStats() {
+  const total = names.length;
+  const drawn = names.filter(x => x.drawn).length;
+  const rem = total - drawn;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('drawn-count').textContent = drawn;
+  document.getElementById('remain-count').textContent = rem;
+  const pct = total > 0 ? (drawn / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function updateDrawBtn() {
+  const btn = document.getElementById('drawBtn');
+  btn.disabled = remaining.length === 0 || isAnimating;
+}
+
+// ========================
+// MODE
+// ========================
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mode-' + mode).classList.add('active');
+  showStage(mode);
+  refreshBoardMode();
+}
+
+function showStage(mode) {
+  const ids = ['wheelWrap','slot-display','card-display','board-display','countdown-display','orb-display','stage-placeholder'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+
+  if (mode === 'wheel') {
+    document.getElementById('wheelWrap').style.display = 'flex';
+    drawWheel();
+  } else if (mode === 'slot') {
+    document.getElementById('slot-display').style.display = 'block';
+  } else if (mode === 'card') {
+    document.getElementById('card-display').style.display = 'block';
+    document.getElementById('cardInner').style.transform = '';
+  } else if (mode === 'board') {
+    document.getElementById('board-display').style.display = 'block';
+  } else if (mode === 'countdown') {
+    document.getElementById('countdown-display').style.display = 'block';
+  } else if (mode === 'orb') {
+    document.getElementById('orb-display').style.display = 'block';
+    startOrbIdle();
+  }
+}
+
+// ========================
+// DRAW LOGIC
+// ========================
+function drawNext() {
+  if (remaining.length === 0 || isAnimating) return;
+  isAnimating = true;
+  updateDrawBtn();
+
+  const idx = Math.floor(Math.random() * remaining.length);
+  const chosen = remaining[idx];
+
+  if (currentMode === 'wheel') animateWheel(chosen, idx);
+  else if (currentMode === 'slot') animateSlot(chosen);
+  else if (currentMode === 'card') animateCard(chosen);
+  else if (currentMode === 'board') animateBoard(chosen, idx);
+  else if (currentMode === 'countdown') animateCountdown(chosen);
+  else if (currentMode === 'orb') animateOrb(chosen);
+}
+
+function finalizeDraw(chosen) {
+  remaining = remaining.filter(x => x !== chosen);
+  const n = names.find(x => x.name === chosen);
+  if (n) n.drawn = true;
+  const order = results.length + 1;
+  results.push({ order, name: chosen, time: new Date().toLocaleTimeString('th-TH') });
+
+  renderTags();
+  addResultRow(order, chosen);
+  updateStats();
+  isAnimating = false;
+  updateDrawBtn();
+  showCelebration(order, chosen);
+  launchConfetti();
+
+  if (currentMode === 'wheel') setTimeout(() => drawWheel(), 100);
+  if (currentMode === 'board') refreshBoardMode();
+}
+
+// ========================
+// CONFETTI
+// ========================
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const colors = [
+      '#ff6b35','#ffd700','#c77dff','#00f5a0','#ff9f45',
+      '#4cc9f0','#f72585','#ef233c','#ffffff'
+    ];
+    piece.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${1.5 + Math.random() * 2}s;
+      animation-delay: ${Math.random() * 0.5}s;
+    `;
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+function showCelebration(order, name) {
+  const banner = document.getElementById('celebration-banner');
+  document.getElementById('banner-order-num').textContent = order;
+  document.getElementById('banner-name-text').textContent = name;
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 2500);
+}
+
+// ========================
+// RESULTS TABLE
+// ========================
+function addResultRow(order, name) {
+  const tbody = document.getElementById('results-body');
+  // Remove placeholder
+  const placeholder = tbody.querySelector('td[colspan]');
+  if (placeholder) placeholder.parentElement.remove();
+
+  const time = new Date().toLocaleTimeString('th-TH');
+  const tr = document.createElement('tr');
+  tr.className = 'new-row';
+  tr.innerHTML = `<td>#${order}</td><td>${name}</td><td>${time}</td>`;
+  tbody.appendChild(tr);
+  setTimeout(() => tr.classList.remove('new-row'), 1000);
+  // Scroll to bottom of table
+  const wrap = document.getElementById('results-table-wrap');
+  wrap.scrollTop = wrap.scrollHeight;
+  // Enable Excel download button
+  document.getElementById('excelBtn').disabled = false;
+}
+
+function clearResults() {
+  results = [];
+  const tbody = document.getElementById('results-body');
+  tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีผลการสุ่ม</td></tr>';
+  document.getElementById('excelBtn').disabled = true;
+}
+
+// ========================
+// RESET
+// ========================
+function resetAll() {
+  names = [];
+  remaining = [];
+  results = [];
+  isAnimating = false;
+  renderTags();
+  clearResults();
+  updateStats();
+  updateDrawBtn();
+  document.getElementById('nameInput').value = '';
+  showStage(currentMode);
+  refreshBoardMode();
+}
+
+// ========================
+// WHEEL MODE
+// ========================
+function drawWheel() {
+  const canvas = document.getElementById('wheel-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2, r = W / 2 - 8;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const items = remaining.length > 0 ? remaining : (names.length > 0 ? ['หมด!'] : ['ไม่มีข้อมูล']);
+  const sliceAngle = (Math.PI * 2) / items.length;
+
+  items.forEach((item, i) => {
+    const start = wheelRotation + i * sliceAngle;
+    const end = start + sliceAngle;
+    const color = COLORS[i % COLORS.length];
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${Math.min(14, 200 / items.length + 6)}px Kanit`;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 4;
+    const maxLen = 12;
+    const label = item.length > maxLen ? item.substring(0, maxLen) + '..' : item;
+    ctx.fillText(label, r - 10, 5);
+    ctx.restore();
+  });
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+  ctx.fillStyle = '#0a0a14';
+  ctx.fill();
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function animateWheel(chosen, chosenIdx) {
+  const canvas = document.getElementById('wheel-canvas');
+  const ctx = canvas.getContext('2d');
+  const items = remaining;
+  const sliceAngle = (Math.PI * 2) / items.length;
+
+  // Calculate target: pointer is at top (3π/2), chosen slice needs to be there
+  const targetAngle = (3 * Math.PI / 2) - (chosenIdx * sliceAngle) - sliceAngle / 2;
+  const extraSpins = (3 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+  const finalAngle = targetAngle - wheelRotation + extraSpins;
+
+  let start = null;
+  const duration = 3000 + Math.random() * 1000;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function frame(ts) {
+    if (!start) start = ts;
+    const elapsed = ts - start;
+    const progress = Math.min(elapsed / duration, 1);
+    wheelRotation = wheelRotation + finalAngle * easeOut(progress) - (progress > 0 ? finalAngle * easeOut(Math.max(0, (elapsed - 16) / duration)) : 0);
+
+    // Recalculate from scratch
+    if (!frame.initial) { frame.initial = wheelRotation; }
+    const current = frame.initial + finalAngle * easeOut(progress);
+    wheelRotation = current % (Math.PI * 2);
+    drawWheelAtAngle(ctx, canvas, current, items);
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      wheelRotation = current;
+      drawWheelAtAngle(ctx, canvas, current, items);
+      setTimeout(() => finalizeDraw(chosen), 300);
+    }
+  }
+
+  const startRot = wheelRotation;
+  frame.initial = startRot;
+  wheelRotation = startRot; // keep reference
+
+  let elapsed2 = 0;
+  function frame2(ts) {
+    if (!frame2.start) frame2.start = ts;
+    elapsed2 = ts - frame2.start;
+    const progress = Math.min(elapsed2 / duration, 1);
+    const current = startRot + finalAngle * easeOut(progress);
+    drawWheelAtAngle(ctx, canvas, current, items);
+    if (progress < 1) requestAnimationFrame(frame2);
+    else {
+      wheelRotation = current;
+      setTimeout(() => finalizeDraw(chosen), 300);
+    }
+  }
+
+  requestAnimationFrame(frame2);
+}
+
+function drawWheelAtAngle(ctx, canvas, rot, items) {
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2, r = W/2-8;
+  ctx.clearRect(0,0,W,H);
+  const sliceAngle = (Math.PI*2)/items.length;
+
+  items.forEach((item, i) => {
+    const start = rot + i * sliceAngle;
+    const end = start + sliceAngle;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,end); ctx.closePath();
+    ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=2; ctx.stroke();
+
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+sliceAngle/2);
+    ctx.textAlign='right'; ctx.fillStyle='#fff';
+    ctx.font=`bold ${Math.min(14,200/items.length+6)}px Kanit`;
+    ctx.shadowColor='rgba(0,0,0,0.5)'; ctx.shadowBlur=4;
+    const maxLen=12; const label=item.length>maxLen?item.substring(0,maxLen)+'..':item;
+    ctx.fillText(label,r-10,5); ctx.restore();
+  });
+
+  ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2);
+  ctx.fillStyle='#0a0a14'; ctx.fill();
+  ctx.strokeStyle='#ffd700'; ctx.lineWidth=3; ctx.stroke();
+}
+
+// ========================
+// SLOT MODE
+// ========================
+function animateSlot(chosen) {
+  const slotText = document.getElementById('slot-text');
+  const scanline = document.getElementById('slot-scanline');
+  scanline.style.display = 'block';
+
+  let count = 0;
+  const total = 20;
+  const interval = setInterval(() => {
+    const r = remaining[Math.floor(Math.random() * remaining.length)];
+    slotText.textContent = r;
+    slotText.style.color = COLORS[count % COLORS.length];
+    count++;
+    if (count >= total) {
+      clearInterval(interval);
+      scanline.style.display = 'none';
+      slotText.textContent = chosen;
+      slotText.style.color = '#ffd700';
+      setTimeout(() => finalizeDraw(chosen), 500);
+    }
+  }, 80 + count * 3);
+}
+
+// ========================
+// CARD FLIP MODE
+// ========================
+function animateCard(chosen) {
+  const inner = document.getElementById('cardInner');
+  const back = document.getElementById('cardBack');
+  back.textContent = chosen;
+  inner.style.transform = '';
+
+  setTimeout(() => {
+    inner.style.transform = 'rotateY(180deg)';
+    setTimeout(() => {
+      finalizeDraw(chosen);
+      setTimeout(() => { inner.style.transform = ''; }, 1200);
+    }, 700);
+  }, 200);
+}
+
+// ========================
+// BOARD MODE
+// ========================
+function refreshBoardMode() {
+  if (currentMode !== 'board') return;
+  const grid = document.getElementById('boardGrid');
+  if (names.length === 0) { grid.innerHTML = '<div style="color:var(--muted);text-align:center;grid-column:1/-1">ยังไม่มีรายชื่อ</div>'; return; }
+  grid.innerHTML = names.map(n =>
+    `<div class="board-cell${n.drawn ? ' selected' : ''}" id="bc-${n.name.replace(/\s/g,'_')}">${n.name}</div>`
+  ).join('');
+}
+
+function animateBoard(chosen, chosenIdx) {
+  const grid = document.getElementById('boardGrid');
+  const cells = grid.querySelectorAll('.board-cell:not(.selected)');
+  let count = 0;
+  const total = 18;
+  let lastHighlighted = null;
+
+  const interval = setInterval(() => {
+    if (lastHighlighted) lastHighlighted.classList.remove('highlight');
+    const r = Math.floor(Math.random() * cells.length);
+    cells[r].classList.add('highlight');
+    lastHighlighted = cells[r];
+    count++;
+    if (count >= total) {
+      clearInterval(interval);
+      if (lastHighlighted) lastHighlighted.classList.remove('highlight');
+      const el = document.getElementById('bc-' + chosen.replace(/\s/g,'_'));
+      if (el) { el.classList.add('highlight'); }
+      setTimeout(() => {
+        if (el) { el.classList.remove('highlight'); el.classList.add('selected'); }
+        finalizeDraw(chosen);
+      }, 600);
+    }
+  }, 80);
+}
+
+// ========================
+// COUNTDOWN MODE
+// ========================
+function animateCountdown(chosen) {
+  const numEl = document.getElementById('countdown-number');
+  const revealEl = document.getElementById('result-reveal');
+  numEl.style.display = 'block';
+  revealEl.style.display = 'none';
+  revealEl.textContent = '';
+
+  let n = 3;
+  numEl.textContent = n;
+
+  const interval = setInterval(() => {
+    n--;
+    if (n > 0) {
+      numEl.textContent = n;
+      numEl.style.animation = 'none';
+      void numEl.offsetWidth;
+      numEl.style.animation = '';
+    } else {
+      clearInterval(interval);
+      numEl.style.display = 'none';
+      revealEl.textContent = '🎉 ' + chosen + ' 🎉';
+      revealEl.style.display = 'block';
+      setTimeout(() => finalizeDraw(chosen), 800);
+    }
+  }, 700);
+}
+
+// ========================
+// ORB MODE
+// ========================
+let orbIdleId = null;
+let orbPhase = 0;
+
+function startOrbIdle() {
+  cancelAnimationFrame(orbIdleId);
+  const canvas = document.getElementById('orb-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function draw() {
+    orbPhase += 0.03;
+    drawOrb(ctx, canvas.width, canvas.height, orbPhase, null);
+    orbIdleId = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function drawOrb(ctx, W, H, phase, label) {
+  ctx.clearRect(0,0,W,H);
+  const cx = W/2, cy = H/2, r = W/2-10;
+
+  const grad = ctx.createRadialGradient(cx-r*0.3, cy-r*0.3, r*0.1, cx, cy, r);
+  grad.addColorStop(0, `hsla(${(phase*30)%360},80%,70%,0.9)`);
+  grad.addColorStop(0.5, `hsla(${(phase*30+120)%360},70%,40%,0.8)`);
+  grad.addColorStop(1, `hsla(${(phase*30+240)%360},60%,15%,1)`);
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Swirl
+  for (let i=0;i<3;i++) {
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(phase+i*2.1)*r*0.3, cy + Math.sin(phase+i*2.1)*r*0.3, r*0.3, 0, Math.PI*2);
+    ctx.fillStyle = `hsla(${(phase*50+i*120)%360},80%,60%,0.15)`;
+    ctx.fill();
+  }
+
+  // Highlight
+  const hg = ctx.createRadialGradient(cx-r*0.35, cy-r*0.35, 1, cx-r*0.25, cy-r*0.25, r*0.5);
+  hg.addColorStop(0,'rgba(255,255,255,0.5)');
+  hg.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle = hg; ctx.fill();
+
+  if (label) {
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold 16px Kanit`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 8;
+    const words = label.length > 10 ? [label.substring(0,10), label.substring(10)] : [label];
+    words.forEach((w,i) => ctx.fillText(w, cx, cy + i*20 - (words.length-1)*10));
+  }
+}
+
+function animateOrb(chosen) {
+  cancelAnimationFrame(orbIdleId);
+  const canvas = document.getElementById('orb-canvas');
+  const ctx = canvas.getContext('2d');
+  const orbResultEl = document.getElementById('orb-result');
+  orbResultEl.style.display = 'none';
+
+  let phase = orbPhase;
+  let speed = 0.15;
+  let frames = 0;
+  const totalFrames = 90;
+
+  function animate() {
+    phase += speed;
+    speed = 0.15 * (1 - frames/totalFrames) + 0.03;
+    drawOrb(ctx, canvas.width, canvas.height, phase, frames > 60 ? chosen : null);
+    frames++;
+    if (frames < totalFrames) {
+      orbIdleId = requestAnimationFrame(animate);
+    } else {
+      drawOrb(ctx, canvas.width, canvas.height, phase, chosen);
+      orbResultEl.textContent = '✨ ' + chosen;
+      orbResultEl.style.display = 'block';
+      orbPhase = phase;
+      startOrbIdle();
+      setTimeout(() => { orbResultEl.style.display = 'none'; finalizeDraw(chosen); }, 1000);
+    }
+  }
+  animate();
+}
+
+// ========================
+// INIT
+// ========================
+setMode('wheel');
+updateStats();
+
+// ========================
+// EXCEL DOWNLOAD
+// ========================
+function downloadExcel() {
+  if (results.length === 0) return;
+
+  // Build worksheet data
+  const wsData = [
+    ['ลำดับที่', 'ชื่อ / กลุ่ม', 'เวลาที่สุ่ม']
+  ];
+  results.forEach(r => {
+    wsData.push([r.order, r.name, r.time]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths
+  ws['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 16 }];
+
+  // Style header row (SheetJS CE supports basic cell metadata)
+  const headerStyle = { font: { bold: true, sz: 12 }, fill: { fgColor: { rgb: 'FF6B35' } }, alignment: { horizontal: 'center' } };
+  ['A1','B1','C1'].forEach(cell => {
+    if (ws[cell]) ws[cell].s = headerStyle;
+  });
+
+  XLSX.utils.book_append_sheet(wb, ws, 'ผลการสุ่ม');
+
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+  XLSX.writeFile(wb, `ผลการสุ่ม_${dateStr}.xlsx`);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>
